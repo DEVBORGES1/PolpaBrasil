@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
-import { IconeAlerta, IconeBloqueado, IconeCheck, IconeEditar, IconeRecarregar, IconeTriangulo, IconeVoltar } from '../components/Icones'
+import { ConfirmarExclusao } from '../components/ConfirmarExclusao'
+import {
+  IconeAlerta,
+  IconeBloqueado,
+  IconeCheck,
+  IconeEditar,
+  IconeLixeira,
+  IconeRecarregar,
+  IconeTriangulo,
+  IconeVoltar,
+} from '../components/Icones'
 import { ProdutoForm } from '../components/ProdutoForm'
 import { SituacaoEstoque } from '../components/SituacaoEstoque'
 import { Toast } from '../components/Toast'
-import { ApiError, atualizarProduto, obterProduto } from '../services/produtosApi'
+import { ApiError, atualizarProduto, excluirProduto, obterProduto } from '../services/produtosApi'
 import type { Produto, ProdutoEntrada, SituacaoEstoque as Situacao } from '../types'
 import { formatarData, formatarPreco } from '../utils/formatar'
 import { link } from '../utils/rotas'
@@ -59,6 +69,7 @@ export function ProdutoDetalhePage({ produtoId, onAlterado }: Props) {
   const [produto, setProduto] = useState<Produto | null>(null)
   const [erro, setErro] = useState('')
   const [editando, setEditando] = useState(false)
+  const [excluindo, setExcluindo] = useState(false)
   const [sucesso, setSucesso] = useState('')
   const [recarregar, setRecarregar] = useState(0)
 
@@ -88,6 +99,12 @@ export function ProdutoDetalhePage({ produtoId, onAlterado }: Props) {
     setEditando(false)
     setRecarregar((n) => n + 1)
     onAlterado()
+  }
+
+  async function excluir() {
+    await excluirProduto(produtoId)
+    onAlterado()
+    window.location.hash = link('produtos') // volta para a lista; o produto não existe mais
   }
 
   const voltar = (
@@ -146,10 +163,16 @@ export function ProdutoDetalhePage({ produtoId, onAlterado }: Props) {
           </div>
           <p className="page-header__subtitle">Produto #{produto.id} · {produto.categoria.nome}</p>
         </div>
-        <button type="button" className="btn btn--primary btn--lg" onClick={() => setEditando(true)}>
-          <IconeEditar tamanho={16} />
-          Editar produto
-        </button>
+        <div className="page-header__acoes">
+          <button type="button" className="btn btn--outline btn--lg btn--perigo" onClick={() => setExcluindo(true)}>
+            <IconeLixeira tamanho={16} />
+            Excluir
+          </button>
+          <button type="button" className="btn btn--primary btn--lg" onClick={() => setEditando(true)}>
+            <IconeEditar tamanho={16} />
+            Editar produto
+          </button>
+        </div>
       </header>
 
       <section className={`banner-estoque banner-estoque--${produto.situacao_estoque}`} aria-label="Situação do estoque">
@@ -209,6 +232,7 @@ export function ProdutoDetalhePage({ produtoId, onAlterado }: Props) {
         </section>
       </div>
 
+      {excluindo && <ConfirmarExclusao produto={produto} onConfirmar={excluir} onCancelar={() => setExcluindo(false)} />}
       {editando && <ProdutoForm key={produto.id} produto={produto} onSalvar={salvar} onCancelar={fechar} />}
       <Toast mensagem={sucesso} onFechar={() => setSucesso('')} />
     </main>

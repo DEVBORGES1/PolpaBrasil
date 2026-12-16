@@ -2,19 +2,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { Sidebar, Topbar } from './components/Sidebar'
 import { AlertasPage } from './pages/AlertasPage'
 import { CategoriasPage } from './pages/CategoriasPage'
+import { ProdutoDetalhePage } from './pages/ProdutoDetalhePage'
 import { ProdutosPage } from './pages/ProdutosPage'
 import { obterResumoEstoque } from './services/estoqueApi'
 import { useRota } from './utils/rotas'
 import './App.css'
 
 export default function App() {
-  const { pagina, params } = useRota()
+  const { pagina, params, produtoId, hash } = useRota()
   const [menuAberto, setMenuAberto] = useState(false)
   // Produtos com estoque baixo ou esgotados (contador da sidebar); null se indisponível.
   const [atencao, setAtencao] = useState<number | null>(null)
   const [versao, setVersao] = useState(0)
 
-  // Atualiza o contador ao navegar e sempre que uma página altera produtos.
+  // Atualiza o contador a cada navegação e sempre que uma página altera produtos.
   useEffect(() => {
     const controlador = new AbortController()
     obterResumoEstoque(controlador.signal)
@@ -24,7 +25,7 @@ export default function App() {
         setAtencao(null)
       })
     return () => controlador.abort()
-  }, [pagina, versao])
+  }, [hash, versao])
 
   const dadosAlterados = useCallback(() => setVersao((n) => n + 1), [])
   const fecharMenu = useCallback(() => setMenuAberto(false), [])
@@ -42,6 +43,8 @@ export default function App() {
           <AlertasPage onAlterado={dadosAlterados} />
         ) : pagina === 'categorias' ? (
           <CategoriasPage />
+        ) : produtoId !== null ? (
+          <ProdutoDetalhePage key={produtoId} produtoId={produtoId} onAlterado={dadosAlterados} />
         ) : (
           // A "key" remonta a página quando o link traz outra categoria.
           <ProdutosPage key={categoriaInicial ?? 'todas'} onAlterado={dadosAlterados} categoriaInicial={categoriaInicial} />

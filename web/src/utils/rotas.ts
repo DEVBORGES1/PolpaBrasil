@@ -10,6 +10,10 @@ export interface Rota {
   pagina: Pagina
   /** Parâmetros depois do "?" no hash (ex.: #/produtos?categoria=3). */
   params: URLSearchParams
+  /** Id na rota de detalhe (#/produtos/12); null nas demais. */
+  produtoId: number | null
+  /** Hash completo; muda a cada navegação (usado para atualizar o contador da sidebar). */
+  hash: string
 }
 
 function lerHash(): string {
@@ -18,10 +22,14 @@ function lerHash(): string {
 
 function interpretar(hash: string): Rota {
   const [caminho, consulta = ''] = hash.replace(/^#\/?/, '').split('?')
-  const nome = caminho.split('/')[0]
+  const [nome, id] = caminho.split('/')
   const pagina = (PAGINAS as string[]).includes(nome) ? (nome as Pagina) : PADRAO
-  return { pagina, params: new URLSearchParams(consulta) }
+  const produtoId = pagina === 'produtos' && id && /^\d+$/.test(id) ? Number(id) : null
+  return { pagina, params: new URLSearchParams(consulta), produtoId, hash }
 }
+
+/** Link para os detalhes de um produto. */
+export const linkProduto = (id: number): string => `#/produtos/${id}`
 
 /** Roteador mínimo baseado em `location.hash` (sem biblioteca externa). */
 export function useRota(): Rota {

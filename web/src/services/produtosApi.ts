@@ -16,6 +16,10 @@ export function listarProdutos(filtros: FiltrosProdutos = {}, signal?: AbortSign
   return requisitar<Produto[]>(`/produtos${consulta ? `?${consulta}` : ''}`, { signal })
 }
 
+export function obterProduto(id: number, signal?: AbortSignal): Promise<Produto> {
+  return requisitar<Produto>(`/produtos/${id}`, { signal })
+}
+
 export function criarProduto(dados: ProdutoEntrada): Promise<Produto> {
   return requisitar<Produto>('/produtos', {
     method: 'POST',

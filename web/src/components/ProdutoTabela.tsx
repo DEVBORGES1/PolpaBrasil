@@ -1,6 +1,7 @@
 import type { Produto } from '../types'
 import { formatarData, formatarPreco } from '../utils/formatar'
-import { IconeEditar } from './Icones'
+import { linkProduto } from '../utils/rotas'
+import { IconeEditar, IconeOlho } from './Icones'
 import { SituacaoEstoque } from './SituacaoEstoque'
 
 interface Props {
@@ -28,7 +29,7 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
             <tr key={p.id}>
               <td className="col-id" data-label="ID">#{p.id}</td>
               <td className="col-name" data-label="Produto">
-                {p.nome}
+                <a className="link-produto" href={linkProduto(p.id)}>{p.nome}</a>
                 <span className="cell-sub">{p.categoria.nome}</span>
               </td>
               <td className="num col-price" data-label="Preço">{formatarPreco(p.preco)}</td>
@@ -48,15 +49,21 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
               </td>
               <td className="col-date" data-label="Cadastrado em">{formatarData(p.data_cadastro)}</td>
               <td className="col-actions">
-                <button
-                  type="button"
-                  className="btn btn--outline btn--sm"
-                  onClick={() => onEditar(p)}
-                  aria-label={`Editar ${p.nome}`}
-                >
-                  <IconeEditar tamanho={14} />
-                  Editar
-                </button>
+                <div className="actions">
+                  <a className="btn btn--outline btn--sm" href={linkProduto(p.id)} aria-label={`Visualizar ${p.nome}`}>
+                    <IconeOlho tamanho={14} />
+                    Visualizar
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn--outline btn--sm"
+                    onClick={() => onEditar(p)}
+                    aria-label={`Editar ${p.nome}`}
+                  >
+                    <IconeEditar tamanho={14} />
+                    Editar
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

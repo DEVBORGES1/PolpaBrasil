@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CartaoKpi } from '../components/CartaoKpi'
-import { IconeAlerta, IconeBloqueado, IconeCheck, IconeEditar, IconeRecarregar, IconeTriangulo } from '../components/Icones'
+import {
+  IconeAlerta,
+  IconeBloqueado,
+  IconeCheck,
+  IconeEditar,
+  IconeOlho,
+  IconeRecarregar,
+  IconeTriangulo,
+} from '../components/Icones'
 import { ProdutoForm } from '../components/ProdutoForm'
 import { SituacaoEstoque } from '../components/SituacaoEstoque'
 import { Toast } from '../components/Toast'
 import { obterAlertas } from '../services/estoqueApi'
 import { ApiError, atualizarProduto } from '../services/produtosApi'
 import type { AlertasEstoque, Produto, ProdutoEntrada } from '../types'
+import { linkProduto } from '../utils/rotas'
 
 type Filtro = 'todos' | 'baixo' | 'esgotado'
 
@@ -174,22 +183,28 @@ export function AlertasPage({ onAlterado }: Props) {
                   {lista.map((p) => (
                     <tr key={p.id}>
                       <td className="col-name" data-label="Produto">
-                        {p.nome}
+                        <a className="link-produto" href={linkProduto(p.id)}>{p.nome}</a>
                         <span className="cell-sub">{p.categoria.nome}</span>
                       </td>
                       <td className="num col-qty" data-label="Quantidade">{p.quantidade}</td>
                       <td className="num col-min" data-label="Mínimo">{p.estoque_minimo}</td>
                       <td className="col-status" data-label="Situação"><SituacaoEstoque situacao={p.situacao_estoque} /></td>
                       <td className="col-actions">
-                        <button
-                          type="button"
-                          className="btn btn--outline btn--sm"
-                          onClick={() => setEditando(p)}
-                          aria-label={`Editar ${p.nome}`}
-                        >
-                          <IconeEditar tamanho={14} />
-                          Editar
-                        </button>
+                        <div className="actions">
+                          <a className="btn btn--outline btn--sm" href={linkProduto(p.id)} aria-label={`Visualizar ${p.nome}`}>
+                            <IconeOlho tamanho={14} />
+                            Visualizar
+                          </a>
+                          <button
+                            type="button"
+                            className="btn btn--outline btn--sm"
+                            onClick={() => setEditando(p)}
+                            aria-label={`Editar ${p.nome}`}
+                          >
+                            <IconeEditar tamanho={14} />
+                            Editar
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

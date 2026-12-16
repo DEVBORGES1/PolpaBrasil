@@ -95,7 +95,20 @@ export const IconeSucesso = (p: Props) => (
   </Icone>
 )
 
-export const IconeTag = (p: Props) => (
+export const IconeOlho = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icone>
+)
+
+export const IconeVoltar = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M19 12H5M12 19l-7-7 7-7" />
+  </Icone>
+)
+
+export const IconeTag =(p: Props) => (
   <Icone {...p}>
     <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
     <path d="M7.5 7.5h.01" />

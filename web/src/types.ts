@@ -12,6 +12,19 @@ export interface Produto {
   valor_total_estoque: number
 }
 
+export interface ResumoEstoque {
+  normal: number
+  baixo: number
+  esgotado: number
+  atencao: number
+  total: number
+}
+
+export interface AlertasEstoque {
+  resumo: ResumoEstoque
+  produtos: Produto[]
+}
+
 // Dados enviados ao criar ou editar (id, data_cadastro e campos calculados vêm do servidor).
 export interface ProdutoEntrada {
   nome: string

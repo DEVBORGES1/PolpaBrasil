@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.routes import produtos
+from app.routes import estoque, produtos
 from app.services.produto_service import ProdutoNaoEncontrado
 
 logger = logging.getLogger("api")
@@ -26,6 +26,7 @@ app.add_middleware(
 )
 
 app.include_router(produtos.router)
+app.include_router(estoque.router)
 
 
 _ROTULOS = {"quantidade": "quantidade", "estoque_minimo": "estoque mínimo", "categoria_id": "categoria"}

@@ -4,6 +4,7 @@ import { AlertasPage } from './pages/AlertasPage'
 import { CategoriasPage } from './pages/CategoriasPage'
 import { ProdutoDetalhePage } from './pages/ProdutoDetalhePage'
 import { ProdutosPage } from './pages/ProdutosPage'
+import { RelatoriosPage } from './pages/RelatoriosPage'
 import { obterResumoEstoque } from './services/estoqueApi'
 import { useRota } from './utils/rotas'
 import './App.css'
@@ -43,6 +44,8 @@ export default function App() {
           <AlertasPage onAlterado={dadosAlterados} />
         ) : pagina === 'categorias' ? (
           <CategoriasPage />
+        ) : pagina === 'relatorios' ? (
+          <RelatoriosPage />
         ) : produtoId !== null ? (
           <ProdutoDetalhePage key={produtoId} produtoId={produtoId} onAlterado={dadosAlterados} />
         ) : (

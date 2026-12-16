@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { Pagina } from '../utils/rotas'
 import { link } from '../utils/rotas'
-import { IconeCaixa, IconeFechar, IconeMenu, IconeTag, IconeTriangulo, Logo } from './Icones'
+import { IconeCaixa, IconeFechar, IconeGrafico, IconeMenu, IconeTag, IconeTriangulo, Logo } from './Icones'
 
 interface Props {
   /** Menu aberto como gaveta (telas menores). */
@@ -29,6 +29,7 @@ const GRUPOS: { titulo: string; itens: Item[] }[] = [
     ],
   },
   { titulo: 'Estoque', itens: [{ pagina: 'alertas', rotulo: 'Alertas de estoque', icone: <IconeTriangulo /> }] },
+  { titulo: 'Análises', itens: [{ pagina: 'relatorios', rotulo: 'Relatórios', icone: <IconeGrafico /> }] },
 ]
 
 export function Sidebar({ aberta, onFechar, paginaAtual, atencao }: Props) {

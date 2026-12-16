@@ -37,6 +37,32 @@ export interface ResumoEstoque {
   total: number
 }
 
+export interface IndicadoresGerais {
+  total_produtos: number
+  total_unidades: number
+  valor_total_estoque: number
+  produtos_ativos: number
+  produtos_inativos: number
+  estoque_baixo: number
+  esgotados: number
+}
+
+export interface ProdutosPorCategoria {
+  categoria_id: number
+  categoria: string
+  quantidade_produtos: number
+  total_unidades: number
+  valor_estoque: number
+}
+
+export interface RelatorioResumo {
+  indicadores: IndicadoresGerais
+  por_categoria: ProdutosPorCategoria[]
+  por_situacao: ResumoEstoque
+  maiores_valores_em_estoque: Produto[]
+  menores_quantidades: Produto[]
+}
+
 export interface AlertasEstoque {
   resumo: ResumoEstoque
   produtos: Produto[]

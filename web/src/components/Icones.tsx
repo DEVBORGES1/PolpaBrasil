@@ -95,7 +95,13 @@ export const IconeSucesso = (p: Props) => (
   </Icone>
 )
 
-export const IconeGrade = (p: Props) => (
+export const IconeLixeira = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6M10 11v6M14 11v6" />
+  </Icone>
+)
+
+export const IconeGrade =(p: Props) => (
   <Icone strokeWidth={2} {...p}>
     <rect x="3" y="3" width="7" height="9" rx="1" />
     <rect x="14" y="3" width="7" height="5" rx="1" />

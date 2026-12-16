@@ -24,5 +24,6 @@ export async function requisitar<T>(caminho: string, init?: RequestInit): Promis
     }
     throw new ApiError(mensagem)
   }
+  if (resposta.status === 204) return undefined as T // sem corpo (ex.: DELETE)
   return resposta.json() as Promise<T>
 }

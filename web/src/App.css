@@ -767,3 +767,22 @@ a.btn { text-decoration: none; }
   .kpis--relatorio .kpi__value,
   .kpis--dashboard .kpi__value { font-size: 18px; }
 }
+
+/* Exclusão de produto */
+.btn--danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn--danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+.btn--danger:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+.btn--perigo { color: var(--danger-text); }
+.btn--perigo:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger-border); }
+.page-header__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.modal--confirmar { max-width: 420px; }
+.confirmar { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding-top: 24px; }
+.confirmar__icone { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; background: var(--danger-soft); color: var(--danger-text); }
+.confirmar__texto { color: var(--text-secondary); overflow-wrap: anywhere; }
+.confirmar__texto strong { color: var(--text); }
+.confirmar__aviso { font-size: 13px; color: var(--warning-text); }
+@media (max-width: 640px) {
+  .page-header__acoes { width: 100%; }
+  .page-header__acoes .btn { flex: 1; }
+  .actions { flex-wrap: wrap; }
+}

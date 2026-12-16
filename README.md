@@ -9,7 +9,7 @@ Aplicação web para cadastro de produtos com controle de estoque. A v1 era um C
 - **Controle de estoque:** tabela com ajuste direto de quantidade e mínimo (não registra movimentações).
 - **Relatórios e Dashboard:** indicadores e gráficos (SVG/CSS) calculados no PostgreSQL.
 
-Não há exclusão, autenticação, histórico de movimentações, fornecedores, vendas ou exportação (fora do escopo).
+A exclusão existe só para produtos (definitiva, com confirmação na tela); categorias não podem ser excluídas. Não há autenticação, histórico de movimentações, fornecedores, vendas ou exportação (fora do escopo).
 
 ## Tecnologias
 
@@ -158,6 +158,7 @@ A situação é derivada, nunca gravada, e o sistema nunca altera `ativo` sozinh
 | GET | `/produtos/{id}` | Detalhe do produto | 200, 404 |
 | POST | `/produtos` | Cria. `quantidade` (padrão 0), `estoque_minimo` (padrão 5) e `categoria_id` (padrão "Sem categoria") são opcionais | 201, 422 |
 | PUT | `/produtos/{id}` | Edita. Campos de estoque e categoria omitidos são preservados; não altera a data de cadastro | 200, 404, 422 |
+| DELETE | `/produtos/{id}` | Exclui o produto **definitivamente** (não há como desfazer) | 204, 404 |
 | PATCH | `/produtos/{id}/estoque` | Ajusta `quantidade` e `estoque_minimo` | 200, 404, 422 |
 | GET | `/categorias` | Lista com `quantidade_produtos` | 200 |
 | GET | `/categorias/{id}` | Detalhe | 200, 404 |
@@ -167,7 +168,7 @@ A situação é derivada, nunca gravada, e o sistema nunca altera `ativo` sozinh
 | GET | `/estoque/alertas` | Resumo e produtos em baixo/esgotado | 200 |
 | GET | `/relatorios/resumo` | Indicadores, distribuição por categoria, rankings | 200 |
 
-Não existe exclusão de produtos nem de categorias.
+Produtos podem ser excluídos (definitivo, após confirmação na tela). Não existe exclusão de categorias.
 
 Regras principais: `nome` obrigatório (até 100 caracteres); `preco` maior que zero com até 2 casas; `quantidade` e `estoque_minimo` inteiros maiores ou iguais a zero (zero é permitido).
 
@@ -190,7 +191,7 @@ cd api
 python -m pytest
 ```
 
-Por padrão usam SQLite em memória (não tocam no PostgreSQL de desenvolvimento nem exigem o `.env`). São 78 testes: produtos, estoque (validações e preservação), alertas (classificação), categorias (criação, edição, duplicidade, associação, filtro), detalhe do produto e relatórios (incluindo `SUM(preço × quantidade)`).
+Por padrão usam SQLite em memória (não tocam no PostgreSQL de desenvolvimento nem exigem o `.env`). São 86 testes: produtos, exclusão, estoque (validações e preservação), alertas (classificação), categorias (criação, edição, duplicidade, associação, filtro), detalhe do produto e relatórios (incluindo `SUM(preço × quantidade)`).
 
 ### Rodar a mesma suíte no PostgreSQL
 

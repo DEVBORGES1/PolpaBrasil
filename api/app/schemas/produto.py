@@ -11,6 +11,7 @@ from pydantic import (
     field_validator,
 )
 
+from app.schemas.categoria import CategoriaResumo
 from app.services.estoque import classificar
 
 # Na saída JSON o preço vai como número (ex.: 19.9) em vez de texto.
@@ -43,17 +44,20 @@ class ProdutoCreate(ProdutoBase):
 
     quantidade: int = Field(default=0, ge=0)
     estoque_minimo: int = Field(default=5, ge=0)
+    # Omitida: o produto vai para a categoria padrão ("Sem categoria").
+    categoria_id: int | None = None
 
 
 class ProdutoUpdate(ProdutoBase):
     """Corpo do PUT /produtos/{id}.
 
-    Campos de estoque omitidos (None) são preservados: editar nome ou preço
-    nunca zera a quantidade.
+    Campos de estoque e categoria omitidos (None) são preservados: editar nome
+    ou preço nunca zera a quantidade nem troca a categoria.
     """
 
     quantidade: int | None = Field(default=None, ge=0)
     estoque_minimo: int | None = Field(default=None, ge=0)
+    categoria_id: int | None = None
 
 
 class EstoqueUpdate(BaseModel):
@@ -75,6 +79,7 @@ class ProdutoOut(BaseModel):
     data_cadastro: datetime
     quantidade: int
     estoque_minimo: int
+    categoria: CategoriaResumo
 
     @computed_field
     @property

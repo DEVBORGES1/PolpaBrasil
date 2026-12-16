@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.routes import estoque, produtos
+from app.routes import categorias, estoque, produtos
+from app.services.excecoes import CategoriaInvalida, CategoriaNaoEncontrada, NomeCategoriaDuplicado
 from app.services.produto_service import ProdutoNaoEncontrado
 
 logger = logging.getLogger("api")
@@ -27,6 +28,7 @@ app.add_middleware(
 
 app.include_router(produtos.router)
 app.include_router(estoque.router)
+app.include_router(categorias.router)
 
 
 _ROTULOS = {"quantidade": "quantidade", "estoque_minimo": "estoque mínimo", "categoria_id": "categoria"}
@@ -58,8 +60,19 @@ async def erro_validacao(request: Request, exc: RequestValidationError):
 
 
 @app.exception_handler(ProdutoNaoEncontrado)
-async def erro_nao_encontrado(request: Request, exc: ProdutoNaoEncontrado):
+@app.exception_handler(CategoriaNaoEncontrada)
+async def erro_nao_encontrado(request: Request, exc: Exception):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+
+@app.exception_handler(CategoriaInvalida)
+async def erro_categoria_invalida(request: Request, exc: CategoriaInvalida):
+    return JSONResponse(status_code=422, content={"detail": str(exc), "erros": [str(exc)]})
+
+
+@app.exception_handler(NomeCategoriaDuplicado)
+async def erro_nome_duplicado(request: Request, exc: NomeCategoriaDuplicado):
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
 @app.exception_handler(SQLAlchemyError)

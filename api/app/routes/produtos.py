@@ -14,10 +14,11 @@ router = APIRouter(prefix="/produtos", tags=["produtos"])
 def listar_produtos(
     q: str | None = None,
     situacao: Literal["normal", "baixo", "esgotado"] | None = None,
+    categoria_id: int | None = None,
     db: Session = Depends(get_db),
 ):
-    """Lista produtos. `q` filtra por parte do nome; `situacao` filtra pela situação do estoque."""
-    return produto_service.listar(db, q, situacao)
+    """Lista produtos. Filtros opcionais: `q` (parte do nome), `situacao` do estoque e `categoria_id`."""
+    return produto_service.listar(db, q, situacao, categoria_id)
 
 
 @router.get("/{produto_id}", response_model=ProdutoOut)

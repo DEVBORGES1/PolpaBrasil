@@ -45,9 +45,16 @@ teste-crud-produtos/
 ## Pré-requisitos
 
 - Python 3.11 ou superior
-- Node.js 20 ou superior (com npm)
+- Node.js 20.19+ ou 22.12+ (com npm; exigência do Vite 8)
 - PostgreSQL 14 ou superior (ou Docker, ver abaixo)
 - Git
+
+## 0. Clonar o repositório
+
+```bash
+git clone https://github.com/DEVBORGES1/PolpaBrasil.git teste-crud-produtos
+cd teste-crud-produtos
+```
 
 ## 1. Instalar o PostgreSQL
 
@@ -91,7 +98,7 @@ psql -h localhost -p 5432 -U postgres -d produtos_db -f migracoes/002_categorias
 
 - Cada migração é transacional e idempotente (rodar de novo não causa erro nem altera dados).
 - Produtos existentes recebem `quantidade = 0`, `estoque_minimo = 5` e a categoria "Sem categoria". Nada é apagado e `data_cadastro` não muda.
-- Faça um backup antes (`pg_dump -U postgres produtos_db > backup.sql`).
+- Faça um backup antes (`pg_dump -U postgres -f backup.sql produtos_db`).
 
 ## 3. Configurar a conexão (`.env`)
 
@@ -118,6 +125,8 @@ uvicorn app.main:app --reload --port 8000
 
 ## 5. Executar o front-end
 
+Deixe a API rodando e abra **outro terminal**, na raiz do projeto:
+
 ```bash
 cd web
 npm install
@@ -127,6 +136,14 @@ npm run dev
 Abra <http://localhost:5173>. A URL da API fica em `web/src/config.ts` (padrão `http://localhost:8000`) e pode ser trocada com `VITE_API_URL`.
 
 > Se a porta 5173 estiver ocupada, o Vite usa outra. Inclua a nova origem em `CORS_ORIGINS` no `api/.env` e reinicie a API.
+
+Outros comandos, dentro de `web/`:
+
+```bash
+npm run build     # checagem de tipos + build de produção em dist/
+npm run preview   # serve o build localmente
+npm run lint      # oxlint
+```
 
 ## Páginas
 
@@ -198,7 +215,8 @@ Por padrão usam SQLite em memória (não tocam no PostgreSQL de desenvolvimento
 Crie um banco **separado** (por segurança a suíte recusa o banco `produtos_db`) e aponte `TEST_DATABASE_URL`:
 
 ```bash
-# PowerShell
+# PowerShell, dentro de api/
+psql -h localhost -p 5432 -U postgres -c "CREATE DATABASE produtos_test;"   # só na primeira vez
 $env:TEST_DATABASE_URL="postgresql+psycopg://postgres:SENHA@localhost:5432/produtos_test"
 python -m pytest
 ```
@@ -217,4 +235,4 @@ Com banco, API e front rodando (passos 2 a 5), confira manualmente o fluxo compl
 
 ## Fluxo de Git
 
-`feature/joao/...` → Pull Request → `develop` → Pull Request → `main`. A branch `teste` também existe, conforme exigido. A v2 foi desenvolvida em `feature/joao/estoque-categorias-v2`.
+`feature/joao/...` → Pull Request → `develop` → Pull Request → `main`. A branch `teste` também existe, conforme exigido. A v2 foi desenvolvida em `feature/joao/estoque-categorias-v2` e a exclusão de produtos em `feature/joao/excluir-produto`.

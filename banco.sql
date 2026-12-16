@@ -14,7 +14,9 @@ CREATE TABLE IF NOT EXISTS produtos (
     nome          VARCHAR(100)  NOT NULL,
     preco         NUMERIC(10,2) NOT NULL CHECK (preco > 0),
     ativo         BOOLEAN       NOT NULL DEFAULT TRUE,
-    data_cadastro TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+    data_cadastro TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    quantidade     INTEGER      NOT NULL DEFAULT 0 CONSTRAINT ck_produtos_quantidade_nao_negativa CHECK (quantidade >= 0),
+    estoque_minimo INTEGER      NOT NULL DEFAULT 5 CONSTRAINT ck_produtos_estoque_minimo_nao_negativo CHECK (estoque_minimo >= 0)
 );
 
 CREATE INDEX IF NOT EXISTS idx_produtos_nome ON produtos (LOWER(nome));

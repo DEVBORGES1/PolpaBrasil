@@ -1,36 +1,25 @@
-import { API_URL } from '../config'
-import type { Produto, ProdutoEntrada } from '../types'
+import type { Produto, ProdutoEntrada, SituacaoEstoque } from '../types'
+import { JSON_HEADERS, requisitar } from './http'
 
-/** Erro com mensagem já pronta para mostrar ao usuário. */
-export class ApiError extends Error {}
+export { ApiError } from './http'
 
-async function requisitar<T>(caminho: string, init?: RequestInit): Promise<T> {
-  let resposta: Response
-  try {
-    resposta = await fetch(`${API_URL}${caminho}`, init)
-  } catch (erro) {
-    if (erro instanceof DOMException && erro.name === 'AbortError') throw erro
-    throw new ApiError(`Não foi possível conectar à API (${API_URL}). Verifique se ela está em execução.`)
-  }
-
-  if (!resposta.ok) {
-    let mensagem = `A API retornou um erro (HTTP ${resposta.status}).`
-    try {
-      const corpo = await resposta.json()
-      if (typeof corpo.detail === 'string') mensagem = corpo.detail
-    } catch {
-      // corpo sem JSON: mantém a mensagem padrão
-    }
-    throw new ApiError(mensagem)
-  }
-  return resposta.json() as Promise<T>
+export interface FiltrosProdutos {
+  q?: string
+  categoriaId?: number | null
+  situacao?: SituacaoEstoque | null
 }
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' }
+export function listarProdutos(filtros: FiltrosProdutos = {}, signal?: AbortSignal): Promise<Produto[]> {
+  const params = new URLSearchParams()
+  if (filtros.q?.trim()) params.set('q', filtros.q.trim())
+  if (filtros.categoriaId) params.set('categoria_id', String(filtros.categoriaId))
+  if (filtros.situacao) params.set('situacao', filtros.situacao)
+  const consulta = params.toString()
+  return requisitar<Produto[]>(`/produtos${consulta ? `?${consulta}` : ''}`, { signal })
+}
 
-export function listarProdutos(q: string, signal?: AbortSignal): Promise<Produto[]> {
-  const params = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''
-  return requisitar<Produto[]>(`/produtos${params}`, { signal })
+export function obterProduto(id: number, signal?: AbortSignal): Promise<Produto> {
+  return requisitar<Produto>(`/produtos/${id}`, { signal })
 }
 
 export function criarProduto(dados: ProdutoEntrada): Promise<Produto> {
@@ -38,6 +27,15 @@ export function criarProduto(dados: ProdutoEntrada): Promise<Produto> {
     method: 'POST',
     headers: JSON_HEADERS,
     body: JSON.stringify(dados),
+  })
+}
+
+/** Ajuste direto de quantidade e estoque mínimo (não registra movimentações). */
+export function ajustarEstoque(id: number, quantidade: number, estoqueMinimo: number): Promise<Produto> {
+  return requisitar<Produto>(`/produtos/${id}/estoque`, {
+    method: 'PATCH',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ quantidade, estoque_minimo: estoqueMinimo }),
   })
 }
 

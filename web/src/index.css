@@ -25,6 +25,9 @@
   --danger-text: #b91c1c;
   --danger-soft: #fef2f2;
   --danger-border: #fecaca;
+  --warning-text: #b45309;
+  --warning-soft: #fffbeb;
+  --warning-border: #fde68a;
 
   /* Forma */
   --radius-sm: 6px;

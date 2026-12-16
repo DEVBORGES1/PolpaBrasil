@@ -1,3 +1,4 @@
+from app.models.categoria import Categoria
 from app.models.produto import Produto
 
-__all__ = ["Produto"]
+__all__ = ["Categoria", "Produto"]

@@ -95,6 +95,61 @@ export const IconeSucesso = (p: Props) => (
   </Icone>
 )
 
+export const IconeGrade = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <rect x="3" y="3" width="7" height="9" rx="1" />
+    <rect x="14" y="3" width="7" height="5" rx="1" />
+    <rect x="14" y="12" width="7" height="9" rx="1" />
+    <rect x="3" y="16" width="7" height="5" rx="1" />
+  </Icone>
+)
+
+export const IconeLista = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+  </Icone>
+)
+
+export const IconeGrafico =(p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+  </Icone>
+)
+
+export const IconeOlho =(p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
+  </Icone>
+)
+
+export const IconeVoltar = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M19 12H5M12 19l-7-7 7-7" />
+  </Icone>
+)
+
+export const IconeTag =(p: Props) => (
+  <Icone {...p}>
+    <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" />
+    <path d="M7.5 7.5h.01" />
+  </Icone>
+)
+
+export const IconeTriangulo =(p: Props) => (
+  <Icone {...p}>
+    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+    <path d="M12 9v4M12 17h.01" />
+  </Icone>
+)
+
+export const IconeBloqueado = (p: Props) => (
+  <Icone {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m5.6 5.6 12.8 12.8" />
+  </Icone>
+)
+
 /** Marca do sistema: cubo sobre quadrado azul. */
 export function Logo({ tamanho = 32 }: { tamanho?: number }) {
   return (

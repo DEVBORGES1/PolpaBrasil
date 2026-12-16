@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { Produto, ProdutoEntrada } from '../types'
-import { formatarData, lerPreco } from '../utils/formatar'
+import { formatarData, lerInteiro, lerPreco } from '../utils/formatar'
 import { ApiError } from '../services/produtosApi'
 import { IconeAlerta, IconeFechar } from './Icones'
 
@@ -15,12 +15,16 @@ interface Props {
 interface Erros {
   nome?: string
   preco?: string
+  quantidade?: string
+  estoqueMinimo?: string
 }
 
 export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
   const [nome, setNome] = useState(produto?.nome ?? '')
   const [preco, setPreco] = useState(produto ? Number(produto.preco).toFixed(2).replace('.', ',') : '')
   const [ativo, setAtivo] = useState(produto?.ativo ?? true)
+  const [quantidade, setQuantidade] = useState(String(produto?.quantidade ?? 0))
+  const [estoqueMinimo, setEstoqueMinimo] = useState(String(produto?.estoque_minimo ?? 5))
   const [erros, setErros] = useState<Erros>({})
   const [erroApi, setErroApi] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -76,11 +80,16 @@ export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
     else if (valor === null) novos.preco = 'Preço inválido. Use números, com até 2 casas decimais (ex.: 19,90).'
     else if (valor <= 0) novos.preco = 'O preço deve ser maior que zero.'
 
+    const qtd = lerInteiro(quantidade)
+    if (qtd === null) novos.quantidade = 'Informe um número inteiro, zero ou maior.'
+    const minimo = lerInteiro(estoqueMinimo)
+    if (minimo === null) novos.estoqueMinimo = 'Informe um número inteiro, zero ou maior.'
+
     setErros(novos)
     if (novos.nome) nomeRef.current?.focus()
     else if (novos.preco) precoRef.current?.focus()
-    if (Object.keys(novos).length > 0 || valor === null) return null
-    return { nome: nomeLimpo, preco: valor, ativo }
+    if (Object.keys(novos).length > 0 || valor === null || qtd === null || minimo === null) return null
+    return { nome: nomeLimpo, preco: valor, ativo, quantidade: qtd, estoque_minimo: minimo }
   }
 
   async function enviar(e: FormEvent) {
@@ -190,6 +199,56 @@ export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
               <span className="field__hint" id="preco-dica">Use vírgula para os centavos (ex.: 19,90).</span>
             )}
           </div>
+
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="quantidade">Quantidade em estoque</label>
+              <input
+                id="quantidade"
+                className="input"
+                value={quantidade}
+                onChange={(e) => {
+                  setQuantidade(e.target.value)
+                  if (erros.quantidade) setErros((v) => ({ ...v, quantidade: undefined }))
+                }}
+                inputMode="numeric"
+                autoComplete="off"
+                aria-invalid={!!erros.quantidade}
+                disabled={salvando}
+              />
+              {erros.quantidade && (
+                <span className="field__error">
+                  <IconeAlerta tamanho={13} />
+                  {erros.quantidade}
+                </span>
+              )}
+            </div>
+            <div className="field">
+              <label htmlFor="estoque-minimo">Estoque mínimo</label>
+              <input
+                id="estoque-minimo"
+                className="input"
+                value={estoqueMinimo}
+                onChange={(e) => {
+                  setEstoqueMinimo(e.target.value)
+                  if (erros.estoqueMinimo) setErros((v) => ({ ...v, estoqueMinimo: undefined }))
+                }}
+                inputMode="numeric"
+                autoComplete="off"
+                aria-invalid={!!erros.estoqueMinimo}
+                disabled={salvando}
+              />
+              {erros.estoqueMinimo && (
+                <span className="field__error">
+                  <IconeAlerta tamanho={13} />
+                  {erros.estoqueMinimo}
+                </span>
+              )}
+            </div>
+          </div>
+          <span className="field__hint field__hint--block">
+            O alerta de estoque baixo dispara quando a quantidade é menor ou igual ao mínimo.
+          </span>
 
           <label className="switch-row" htmlFor="ativo">
             <span>

@@ -1,14 +1,22 @@
+export type SituacaoEstoque = 'normal' | 'baixo' | 'esgotado'
+
 export interface Produto {
   id: number
   nome: string
   preco: number
   ativo: boolean
   data_cadastro: string
+  quantidade: number
+  estoque_minimo: number
+  situacao_estoque: SituacaoEstoque
+  valor_total_estoque: number
 }
 
-// Dados enviados ao criar ou editar (id e data_cadastro são gerados pelo servidor).
+// Dados enviados ao criar ou editar (id, data_cadastro e campos calculados vêm do servidor).
 export interface ProdutoEntrada {
   nome: string
   preco: number
   ativo: boolean
+  quantidade: number
+  estoque_minimo: number
 }

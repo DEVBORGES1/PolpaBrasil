@@ -1,6 +1,7 @@
 import type { Produto } from '../types'
 import { formatarData, formatarPreco } from '../utils/formatar'
 import { IconeEditar } from './Icones'
+import { SituacaoEstoque } from './SituacaoEstoque'
 
 interface Props {
   produtos: Produto[]
@@ -17,6 +18,7 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
             <th scope="col">Produto</th>
             <th scope="col" className="num">Preço</th>
             <th scope="col">Status</th>
+            <th scope="col">Estoque</th>
             <th scope="col">Cadastrado em</th>
             <th scope="col" className="col-actions">Ações</th>
           </tr>
@@ -32,6 +34,14 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
                   <span className="badge__dot" aria-hidden="true" />
                   {p.ativo ? 'Ativo' : 'Inativo'}
                 </span>
+              </td>
+              <td className="col-stock" data-label="Estoque">
+                <div className="stock">
+                  <span className="stock__qty">
+                    {p.quantidade} <span className="stock__min">(mín. {p.estoque_minimo})</span>
+                  </span>
+                  <SituacaoEstoque situacao={p.situacao_estoque} />
+                </div>
               </td>
               <td className="col-date" data-label="Cadastrado em">{formatarData(p.data_cadastro)}</td>
               <td className="col-actions">
@@ -65,6 +75,7 @@ export function TabelaCarregando() {
               <td className="col-name"><span className="skeleton" style={{ width: `${55 - i * 6}%` }} /></td>
               <td className="num col-price"><span className="skeleton" style={{ width: 72 }} /></td>
               <td className="col-status"><span className="skeleton" style={{ width: 56 }} /></td>
+              <td className="col-stock"><span className="skeleton" style={{ width: 84 }} /></td>
               <td className="col-date"><span className="skeleton" style={{ width: 110 }} /></td>
               <td className="col-actions"><span className="skeleton" style={{ width: 64 }} /></td>
             </tr>

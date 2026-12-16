@@ -240,6 +240,12 @@
 .badge--on { background: var(--success-soft); color: var(--success-text); border-color: var(--success-border); }
 .badge--off { background: var(--surface-muted); color: #475569; border-color: var(--border); }
 .badge--off .badge__dot { background: var(--text-tertiary); }
+.badge--warn { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning-border); }
+.badge--danger { background: var(--danger-soft); color: var(--danger-text); border-color: var(--danger-border); }
+
+.stock { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.stock__qty { font-weight: 600; font-variant-numeric: tabular-nums; }
+.stock__min { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
 
 /* ============ Estados ============ */
 .skeleton {
@@ -368,6 +374,8 @@
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 13px; font-weight: 500; }
 .field__hint { font-size: 12px; color: var(--text-secondary); }
+.field__hint--block { display: block; margin: -6px 0 14px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .field__error { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; color: var(--danger); }
 .field__error svg { flex: none; margin-top: 2px; }
 
@@ -507,6 +515,7 @@
     grid-template-areas:
       'name price'
       'meta status'
+      'stock stock'
       'action action';
     gap: 6px 12px;
     padding: 14px;
@@ -519,12 +528,14 @@
   .table .col-name { grid-area: name; min-width: 0; }
   .table .col-price { grid-area: price; font-weight: 600; }
   .table .col-status { grid-area: status; justify-self: end; }
+  .table .col-stock { grid-area: stock; }
+  .table .col-stock .stock { flex-direction: row; align-items: center; gap: 10px; }
   .table td.col-id { display: none; }
   .table .col-date { grid-area: meta; font-size: 12px; align-self: center; }
   .table .col-date::before { content: 'Cadastrado em '; }
   .table .col-actions { grid-area: action; width: auto; text-align: left; margin-top: 4px; }
   .table .col-actions .btn { width: 100%; height: 36px; }
-  .table--loading tbody tr { grid-template-areas: 'name price' 'meta status'; }
+  .table--loading tbody tr { grid-template-areas: 'name price' 'meta status' 'stock stock'; }
   .table--loading .col-actions { display: none !important; }
 
   .overlay { place-items: end center; padding: 0; }

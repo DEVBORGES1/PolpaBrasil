@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.routes import produtos
+from app.routes import categorias, estoque, produtos, relatorios
+from app.services.excecoes import CategoriaInvalida, CategoriaNaoEncontrada, NomeCategoriaDuplicado
 from app.services.produto_service import ProdutoNaoEncontrado
 
 logger = logging.getLogger("api")
@@ -21,16 +22,27 @@ origens = [o.strip() for o in os.getenv(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origens,
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "PATCH"],
     allow_headers=["Content-Type"],
 )
 
 app.include_router(produtos.router)
+app.include_router(estoque.router)
+app.include_router(categorias.router)
+app.include_router(relatorios.router)
+
+
+_ROTULOS = {"quantidade": "quantidade", "estoque_minimo": "estoque mínimo", "categoria_id": "categoria"}
 
 
 def _mensagem(erro: dict) -> str:
     campo = ".".join(str(p) for p in erro["loc"] if p != "body")
+    campo = _ROTULOS.get(campo, campo)
     tipo = erro["type"]
+    if tipo == "greater_than_equal":
+        return f"O campo '{campo}' não pode ser negativo."
+    if tipo in ("int_parsing", "int_from_float", "int_type"):
+        return f"O campo '{campo}' deve ser um número inteiro."
     if tipo == "missing":
         return f"O campo '{campo}' é obrigatório."
     if tipo == "json_invalid":
@@ -49,8 +61,19 @@ async def erro_validacao(request: Request, exc: RequestValidationError):
 
 
 @app.exception_handler(ProdutoNaoEncontrado)
-async def erro_nao_encontrado(request: Request, exc: ProdutoNaoEncontrado):
+@app.exception_handler(CategoriaNaoEncontrada)
+async def erro_nao_encontrado(request: Request, exc: Exception):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+
+@app.exception_handler(CategoriaInvalida)
+async def erro_categoria_invalida(request: Request, exc: CategoriaInvalida):
+    return JSONResponse(status_code=422, content={"detail": str(exc), "erros": [str(exc)]})
+
+
+@app.exception_handler(NomeCategoriaDuplicado)
+async def erro_nome_duplicado(request: Request, exc: NomeCategoriaDuplicado):
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 
 @app.exception_handler(SQLAlchemyError)

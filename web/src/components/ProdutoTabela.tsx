@@ -1,6 +1,8 @@
 import type { Produto } from '../types'
 import { formatarData, formatarPreco } from '../utils/formatar'
-import { IconeEditar } from './Icones'
+import { linkProduto } from '../utils/rotas'
+import { IconeEditar, IconeOlho } from './Icones'
+import { SituacaoEstoque } from './SituacaoEstoque'
 
 interface Props {
   produtos: Produto[]
@@ -17,6 +19,7 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
             <th scope="col">Produto</th>
             <th scope="col" className="num">Preço</th>
             <th scope="col">Status</th>
+            <th scope="col">Estoque</th>
             <th scope="col">Cadastrado em</th>
             <th scope="col" className="col-actions">Ações</th>
           </tr>
@@ -25,7 +28,10 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
           {produtos.map((p) => (
             <tr key={p.id}>
               <td className="col-id" data-label="ID">#{p.id}</td>
-              <td className="col-name" data-label="Produto">{p.nome}</td>
+              <td className="col-name" data-label="Produto">
+                <a className="link-produto" href={linkProduto(p.id)}>{p.nome}</a>
+                <span className="cell-sub">{p.categoria.nome}</span>
+              </td>
               <td className="num col-price" data-label="Preço">{formatarPreco(p.preco)}</td>
               <td className="col-status" data-label="Status">
                 <span className={`badge ${p.ativo ? 'badge--on' : 'badge--off'}`}>
@@ -33,17 +39,31 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
                   {p.ativo ? 'Ativo' : 'Inativo'}
                 </span>
               </td>
+              <td className="col-stock" data-label="Estoque">
+                <div className="stock">
+                  <span className="stock__qty">
+                    {p.quantidade} <span className="stock__min">(mín. {p.estoque_minimo})</span>
+                  </span>
+                  <SituacaoEstoque situacao={p.situacao_estoque} />
+                </div>
+              </td>
               <td className="col-date" data-label="Cadastrado em">{formatarData(p.data_cadastro)}</td>
               <td className="col-actions">
-                <button
-                  type="button"
-                  className="btn btn--outline btn--sm"
-                  onClick={() => onEditar(p)}
-                  aria-label={`Editar ${p.nome}`}
-                >
-                  <IconeEditar tamanho={14} />
-                  Editar
-                </button>
+                <div className="actions">
+                  <a className="btn btn--outline btn--sm" href={linkProduto(p.id)} aria-label={`Visualizar ${p.nome}`}>
+                    <IconeOlho tamanho={14} />
+                    Visualizar
+                  </a>
+                  <button
+                    type="button"
+                    className="btn btn--outline btn--sm"
+                    onClick={() => onEditar(p)}
+                    aria-label={`Editar ${p.nome}`}
+                  >
+                    <IconeEditar tamanho={14} />
+                    Editar
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
@@ -65,6 +85,7 @@ export function TabelaCarregando() {
               <td className="col-name"><span className="skeleton" style={{ width: `${55 - i * 6}%` }} /></td>
               <td className="num col-price"><span className="skeleton" style={{ width: 72 }} /></td>
               <td className="col-status"><span className="skeleton" style={{ width: 56 }} /></td>
+              <td className="col-stock"><span className="skeleton" style={{ width: 84 }} /></td>
               <td className="col-date"><span className="skeleton" style={{ width: 110 }} /></td>
               <td className="col-actions"><span className="skeleton" style={{ width: 64 }} /></td>
             </tr>

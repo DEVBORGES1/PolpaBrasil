@@ -1,0 +1,112 @@
+import type { ReactNode, SVGProps } from 'react'
+
+// Ícones em SVG inline (traço), sem bibliotecas externas.
+type Props = SVGProps<SVGSVGElement> & { tamanho?: number }
+
+function Icone({ tamanho = 18, children, ...resto }: Props & { children: ReactNode }) {
+  return (
+    <svg
+      width={tamanho}
+      height={tamanho}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...resto}
+    >
+      {children}
+    </svg>
+  )
+}
+
+export const IconeCaixa = (p: Props) => (
+  <Icone {...p}>
+    <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+    <path d="m3 8 9 5 9-5M12 13v8" />
+  </Icone>
+)
+
+export const IconeCheck = (p: Props) => (
+  <Icone {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m8.5 12 2.5 2.5 4.5-5" />
+  </Icone>
+)
+
+export const IconeMoeda = (p: Props) => (
+  <Icone {...p}>
+    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+  </Icone>
+)
+
+export const IconeMais = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </Icone>
+)
+
+export const IconeBusca = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Icone>
+)
+
+export const IconeEditar = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </Icone>
+)
+
+export const IconeFechar = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Icone>
+)
+
+export const IconeMenu = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </Icone>
+)
+
+export const IconeAlerta = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v4M12 16h.01" />
+  </Icone>
+)
+
+export const IconeRecarregar = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+    <path d="M21 3v5h-5" />
+  </Icone>
+)
+
+export const IconeSucesso = (p: Props) => (
+  <Icone strokeWidth={2} {...p}>
+    <path d="M20 6 9 17l-5-5" />
+  </Icone>
+)
+
+/** Marca do sistema: cubo sobre quadrado azul. */
+export function Logo({ tamanho = 32 }: { tamanho?: number }) {
+  return (
+    <svg width={tamanho} height={tamanho} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <rect width="32" height="32" rx="8" fill="#2563EB" />
+      <path
+        d="M9 12.5 16 9l7 3.5v7L16 23l-7-3.5zM9 12.5 16 16l7-3.5M16 16v7"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="1.7"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}

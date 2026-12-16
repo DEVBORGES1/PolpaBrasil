@@ -95,6 +95,20 @@ export const IconeSucesso = (p: Props) => (
   </Icone>
 )
 
+export const IconeTriangulo = (p: Props) => (
+  <Icone {...p}>
+    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+    <path d="M12 9v4M12 17h.01" />
+  </Icone>
+)
+
+export const IconeBloqueado = (p: Props) => (
+  <Icone {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="m5.6 5.6 12.8 12.8" />
+  </Icone>
+)
+
 /** Marca do sistema: cubo sobre quadrado azul. */
 export function Logo({ tamanho = 32 }: { tamanho?: number }) {
   return (

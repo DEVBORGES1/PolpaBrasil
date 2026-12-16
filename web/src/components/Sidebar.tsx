@@ -1,13 +1,31 @@
 import { useEffect } from 'react'
-import { IconeCaixa, IconeFechar, IconeMenu, Logo } from './Icones'
+import type { ReactNode } from 'react'
+import type { Pagina } from '../utils/rotas'
+import { link } from '../utils/rotas'
+import { IconeCaixa, IconeFechar, IconeMenu, IconeTriangulo, Logo } from './Icones'
 
 interface Props {
   /** Menu aberto como gaveta (telas menores). */
   aberta: boolean
   onFechar: () => void
+  paginaAtual: Pagina
+  /** Produtos com estoque baixo ou esgotados; null enquanto carrega ou se falhou. */
+  atencao: number | null
 }
 
-export function Sidebar({ aberta, onFechar }: Props) {
+interface Item {
+  pagina: Pagina
+  rotulo: string
+  icone: ReactNode
+}
+
+// Só entram no menu páginas que existem.
+const GRUPOS: { titulo: string; itens: Item[] }[] = [
+  { titulo: 'Visão geral', itens: [{ pagina: 'produtos', rotulo: 'Produtos', icone: <IconeCaixa /> }] },
+  { titulo: 'Estoque', itens: [{ pagina: 'alertas', rotulo: 'Alertas de estoque', icone: <IconeTriangulo /> }] },
+]
+
+export function Sidebar({ aberta, onFechar, paginaAtual, atencao }: Props) {
   useEffect(() => {
     if (!aberta) return
     const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && onFechar()
@@ -23,7 +41,7 @@ export function Sidebar({ aberta, onFechar }: Props) {
           <Logo />
           <div className="sidebar__brand-text">
             <span className="sidebar__name">Gestão de Produtos</span>
-            <span className="sidebar__tagline">Painel administrativo</span>
+            <span className="sidebar__tagline">Produtos e estoque</span>
           </div>
           <button type="button" className="icon-btn sidebar__close" onClick={onFechar} aria-label="Fechar menu">
             <IconeFechar />
@@ -31,16 +49,37 @@ export function Sidebar({ aberta, onFechar }: Props) {
         </div>
 
         <nav className="sidebar__nav">
-          <span className="sidebar__section">Catálogo</span>
-          <a href="#produtos" className="sidebar__link is-active" aria-current="page" onClick={onFechar}>
-            <IconeCaixa />
-            Produtos
-          </a>
+          {GRUPOS.map((grupo) => (
+            <div className="sidebar__group" key={grupo.titulo}>
+              <span className="sidebar__section">{grupo.titulo}</span>
+              {grupo.itens.map((item) => {
+                const ativo = item.pagina === paginaAtual
+                const mostrarContador = item.pagina === 'alertas' && atencao !== null && atencao > 0
+                return (
+                  <a
+                    key={item.pagina}
+                    href={link(item.pagina)}
+                    className={`sidebar__link${ativo ? ' is-active' : ''}`}
+                    aria-current={ativo ? 'page' : undefined}
+                    onClick={onFechar}
+                  >
+                    {item.icone}
+                    {item.rotulo}
+                    {mostrarContador && (
+                      <span className="sidebar__count" aria-label={`${atencao} produtos precisam de atenção`}>
+                        {atencao}
+                      </span>
+                    )}
+                  </a>
+                )
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="sidebar__footer">
           <span className="sidebar__dot" aria-hidden="true" />
-          Gestão de Produtos · v1.0
+          Gestão de Produtos · v2.0
         </div>
       </aside>
     </>
@@ -48,15 +87,21 @@ export function Sidebar({ aberta, onFechar }: Props) {
 }
 
 /** Barra superior exibida no lugar da sidebar em telas menores. */
-export function Topbar({ onAbrirMenu }: { onAbrirMenu: () => void }) {
+export function Topbar({ onAbrirMenu, atencao }: { onAbrirMenu: () => void; atencao: number | null }) {
   return (
     <header className="topbar">
       <div className="topbar__brand">
         <Logo tamanho={28} />
         <span>Gestão de Produtos</span>
       </div>
-      <button type="button" className="icon-btn topbar__menu" onClick={onAbrirMenu} aria-label="Abrir menu">
+      <button
+        type="button"
+        className="icon-btn topbar__menu"
+        onClick={onAbrirMenu}
+        aria-label={atencao ? `Abrir menu (${atencao} alertas de estoque)` : 'Abrir menu'}
+      >
         <IconeMenu />
+        {atencao ? <span className="topbar__dot" aria-hidden="true" /> : null}
       </button>
     </header>
   )

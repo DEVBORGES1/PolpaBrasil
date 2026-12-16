@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Sidebar, Topbar } from './components/Sidebar'
 import { AlertasPage } from './pages/AlertasPage'
+import { CategoriasPage } from './pages/CategoriasPage'
 import { ProdutosPage } from './pages/ProdutosPage'
 import { obterResumoEstoque } from './services/estoqueApi'
 import { useRota } from './utils/rotas'
 import './App.css'
 
 export default function App() {
-  const pagina = useRota()
+  const { pagina, params } = useRota()
   const [menuAberto, setMenuAberto] = useState(false)
   // Produtos com estoque baixo ou esgotados (contador da sidebar); null se indisponível.
   const [atencao, setAtencao] = useState<number | null>(null)
@@ -28,6 +29,9 @@ export default function App() {
   const dadosAlterados = useCallback(() => setVersao((n) => n + 1), [])
   const fecharMenu = useCallback(() => setMenuAberto(false), [])
 
+  const categoriaParam = Number(params.get('categoria'))
+  const categoriaInicial = Number.isInteger(categoriaParam) && categoriaParam > 0 ? categoriaParam : null
+
   return (
     <div className="layout">
       <Sidebar aberta={menuAberto} onFechar={fecharMenu} paginaAtual={pagina} atencao={atencao} />
@@ -36,8 +40,11 @@ export default function App() {
         <Topbar onAbrirMenu={() => setMenuAberto(true)} atencao={atencao} />
         {pagina === 'alertas' ? (
           <AlertasPage onAlterado={dadosAlterados} />
+        ) : pagina === 'categorias' ? (
+          <CategoriasPage />
         ) : (
-          <ProdutosPage onAlterado={dadosAlterados} />
+          // A "key" remonta a página quando o link traz outra categoria.
+          <ProdutosPage key={categoriaInicial ?? 'todas'} onAlterado={dadosAlterados} categoriaInicial={categoriaInicial} />
         )}
       </div>
     </div>

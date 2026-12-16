@@ -3,6 +3,7 @@ import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from 'react'
 import type { Produto, ProdutoEntrada } from '../types'
 import { formatarData, lerInteiro, lerPreco } from '../utils/formatar'
 import { ApiError } from '../services/produtosApi'
+import { useCategorias } from '../hooks/useCategorias'
 import { IconeAlerta, IconeFechar } from './Icones'
 
 interface Props {
@@ -25,6 +26,11 @@ export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
   const [ativo, setAtivo] = useState(produto?.ativo ?? true)
   const [quantidade, setQuantidade] = useState(String(produto?.quantidade ?? 0))
   const [estoqueMinimo, setEstoqueMinimo] = useState(String(produto?.estoque_minimo ?? 5))
+  const [categoriaEscolhida, setCategoriaEscolhida] = useState(produto ? String(produto.categoria.id) : '')
+  const { categorias, carregando: carregandoCategorias, erro: erroCategorias } = useCategorias()
+  // Cadastro novo: começa em "Sem categoria" até o usuário escolher outra.
+  const padrao = categorias.find((c) => c.nome === 'Sem categoria')
+  const categoriaId = categoriaEscolhida || (padrao ? String(padrao.id) : '')
   const [erros, setErros] = useState<Erros>({})
   const [erroApi, setErroApi] = useState('')
   const [salvando, setSalvando] = useState(false)
@@ -55,7 +61,7 @@ export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
   function prenderFoco(e: ReactKeyboardEvent) {
     if (e.key !== 'Tab' || !modalRef.current) return
     const focaveis = modalRef.current.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), input:not(:disabled)',
+      'button:not(:disabled), input:not(:disabled), select:not(:disabled)',
     )
     if (focaveis.length === 0) return
     const primeiro = focaveis[0]
@@ -89,7 +95,14 @@ export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
     if (novos.nome) nomeRef.current?.focus()
     else if (novos.preco) precoRef.current?.focus()
     if (Object.keys(novos).length > 0 || valor === null || qtd === null || minimo === null) return null
-    return { nome: nomeLimpo, preco: valor, ativo, quantidade: qtd, estoque_minimo: minimo }
+    return {
+      nome: nomeLimpo,
+      preco: valor,
+      ativo,
+      quantidade: qtd,
+      estoque_minimo: minimo,
+      categoria_id: categoriaId ? Number(categoriaId) : undefined,
+    }
   }
 
   async function enviar(e: FormEvent) {
@@ -197,6 +210,28 @@ export function ProdutoForm({ produto, onSalvar, onCancelar }: Props) {
               </span>
             ) : (
               <span className="field__hint" id="preco-dica">Use vírgula para os centavos (ex.: 19,90).</span>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="categoria">Categoria</label>
+            <select
+              id="categoria"
+              className="input select"
+              value={categoriaId}
+              onChange={(e) => setCategoriaEscolhida(e.target.value)}
+              disabled={salvando || carregandoCategorias}
+            >
+              {carregandoCategorias && <option value="">Carregando categorias…</option>}
+              {categorias.map((c) => (
+                <option key={c.id} value={c.id}>{c.nome}</option>
+              ))}
+            </select>
+            {erroCategorias && (
+              <span className="field__error">
+                <IconeAlerta tamanho={13} />
+                Não foi possível carregar as categorias. {produto ? 'A categoria atual será mantida.' : 'O produto irá para “Sem categoria”.'}
+              </span>
             )}
           </div>
 

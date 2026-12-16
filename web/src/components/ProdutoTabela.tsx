@@ -27,7 +27,10 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
           {produtos.map((p) => (
             <tr key={p.id}>
               <td className="col-id" data-label="ID">#{p.id}</td>
-              <td className="col-name" data-label="Produto">{p.nome}</td>
+              <td className="col-name" data-label="Produto">
+                {p.nome}
+                <span className="cell-sub">{p.categoria.nome}</span>
+              </td>
               <td className="num col-price" data-label="Preço">{formatarPreco(p.preco)}</td>
               <td className="col-status" data-label="Status">
                 <span className={`badge ${p.ativo ? 'badge--on' : 'badge--off'}`}>

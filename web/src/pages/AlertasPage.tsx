@@ -173,7 +173,10 @@ export function AlertasPage({ onAlterado }: Props) {
                 <tbody>
                   {lista.map((p) => (
                     <tr key={p.id}>
-                      <td className="col-name" data-label="Produto">{p.nome}</td>
+                      <td className="col-name" data-label="Produto">
+                        {p.nome}
+                        <span className="cell-sub">{p.categoria.nome}</span>
+                      </td>
                       <td className="num col-qty" data-label="Quantidade">{p.quantidade}</td>
                       <td className="num col-min" data-label="Mínimo">{p.estoque_minimo}</td>
                       <td className="col-status" data-label="Situação"><SituacaoEstoque situacao={p.situacao_estoque} /></td>

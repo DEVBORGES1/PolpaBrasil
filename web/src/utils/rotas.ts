@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
 /** Páginas da aplicação. Cada uma corresponde a um hash da URL (ex.: #/alertas). */
-export type Pagina = 'produtos' | 'categorias' | 'alertas' | 'relatorios'
+export type Pagina = 'dashboard' | 'produtos' | 'categorias' | 'estoque' | 'alertas' | 'relatorios'
 
-const PAGINAS: Pagina[] = ['produtos', 'categorias', 'alertas', 'relatorios']
-const PADRAO: Pagina = 'produtos'
+const PAGINAS: Pagina[] = ['dashboard', 'produtos', 'categorias', 'estoque', 'alertas', 'relatorios']
+const PADRAO: Pagina = 'dashboard'
 
 export interface Rota {
   pagina: Pagina

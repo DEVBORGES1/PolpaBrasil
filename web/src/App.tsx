@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Sidebar, Topbar } from './components/Sidebar'
 import { AlertasPage } from './pages/AlertasPage'
 import { CategoriasPage } from './pages/CategoriasPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { EstoquePage } from './pages/EstoquePage'
 import { ProdutoDetalhePage } from './pages/ProdutoDetalhePage'
 import { ProdutosPage } from './pages/ProdutosPage'
 import { RelatoriosPage } from './pages/RelatoriosPage'
@@ -40,7 +42,11 @@ export default function App() {
 
       <div className="layout__main">
         <Topbar onAbrirMenu={() => setMenuAberto(true)} atencao={atencao} />
-        {pagina === 'alertas' ? (
+        {pagina === 'dashboard' ? (
+          <DashboardPage />
+        ) : pagina === 'estoque' ? (
+          <EstoquePage onAlterado={dadosAlterados} />
+        ) : pagina === 'alertas' ? (
           <AlertasPage onAlterado={dadosAlterados} />
         ) : pagina === 'categorias' ? (
           <CategoriasPage />

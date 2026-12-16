@@ -734,3 +734,36 @@ a.btn { text-decoration: none; }
   .toast-region { left: 16px; right: 16px; bottom: 16px; }
   .toast { max-width: none; }
 }
+
+/* Controle de estoque (edição rápida) */
+.kpis--dashboard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.campo-inline { display: block; }
+.campo-inline__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.input--sm { width: 84px; height: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+.table--estoque .col-qty::before,
+.table--estoque .col-min::before { content: none; }
+.table--estoque .col-actions { text-align: right; }
+.linha-erro { display: block; margin-top: 4px; font-size: 12px; color: var(--danger-text); }
+.filters__busca { width: 240px; height: 36px; }
+
+@media (max-width: 1023px) {
+  .kpis--dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .campo-inline { display: flex; align-items: center; gap: 8px; }
+  .campo-inline__rotulo { position: static; width: auto; height: auto; clip: auto; font-size: 12px; color: var(--text-secondary); }
+  .table--estoque .col-min { text-align: left; }
+  .input--sm { width: 72px; }
+  .filters__busca { width: 100%; }
+  .table--estoque .col-actions .btn { width: 100%; }
+}
+
+/* Ajustes mobile: valores monetários não quebram no meio e dashboard em 2x2 */
+.kpi__value { white-space: nowrap; }
+@media (max-width: 760px) {
+  .kpis--dashboard .kpi:last-child { grid-column: auto; }
+}
+@media (max-width: 640px) {
+  .kpis--relatorio .kpi__value,
+  .kpis--dashboard .kpi__value { font-size: 18px; }
+}

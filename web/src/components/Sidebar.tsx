@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { Pagina } from '../utils/rotas'
 import { link } from '../utils/rotas'
-import { IconeCaixa, IconeFechar, IconeGrafico, IconeMenu, IconeTag, IconeTriangulo, Logo } from './Icones'
+import { IconeCaixa, IconeFechar, IconeGrade, IconeGrafico, IconeLista, IconeMenu, IconeTag, IconeTriangulo, Logo } from './Icones'
 
 interface Props {
   /** Menu aberto como gaveta (telas menores). */
@@ -24,11 +24,18 @@ const GRUPOS: { titulo: string; itens: Item[] }[] = [
   {
     titulo: 'Visão geral',
     itens: [
+      { pagina: 'dashboard', rotulo: 'Dashboard', icone: <IconeGrade /> },
       { pagina: 'produtos', rotulo: 'Produtos', icone: <IconeCaixa /> },
       { pagina: 'categorias', rotulo: 'Categorias', icone: <IconeTag /> },
     ],
   },
-  { titulo: 'Estoque', itens: [{ pagina: 'alertas', rotulo: 'Alertas de estoque', icone: <IconeTriangulo /> }] },
+  {
+    titulo: 'Estoque',
+    itens: [
+      { pagina: 'estoque', rotulo: 'Controle de estoque', icone: <IconeLista /> },
+      { pagina: 'alertas', rotulo: 'Alertas de estoque', icone: <IconeTriangulo /> },
+    ],
+  },
   { titulo: 'Análises', itens: [{ pagina: 'relatorios', rotulo: 'Relatórios', icone: <IconeGrafico /> }] },
 ]
 

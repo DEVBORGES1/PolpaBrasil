@@ -21,16 +21,24 @@ origens = [o.strip() for o in os.getenv(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origens,
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "PATCH"],
     allow_headers=["Content-Type"],
 )
 
 app.include_router(produtos.router)
 
 
+_ROTULOS = {"quantidade": "quantidade", "estoque_minimo": "estoque mínimo", "categoria_id": "categoria"}
+
+
 def _mensagem(erro: dict) -> str:
     campo = ".".join(str(p) for p in erro["loc"] if p != "body")
+    campo = _ROTULOS.get(campo, campo)
     tipo = erro["type"]
+    if tipo == "greater_than_equal":
+        return f"O campo '{campo}' não pode ser negativo."
+    if tipo in ("int_parsing", "int_from_float", "int_type"):
+        return f"O campo '{campo}' deve ser um número inteiro."
     if tipo == "missing":
         return f"O campo '{campo}' é obrigatório."
     if tipo == "json_invalid":

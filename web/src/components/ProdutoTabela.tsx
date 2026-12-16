@@ -1,5 +1,6 @@
 import type { Produto } from '../types'
 import { formatarData, formatarPreco } from '../utils/formatar'
+import { IconeEditar } from './Icones'
 
 interface Props {
   produtos: Produto[]
@@ -12,31 +13,60 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
       <table className="table">
         <thead>
           <tr>
-            <th>ID</th>
-            <th>Nome</th>
-            <th className="num">Preço</th>
-            <th>Status</th>
-            <th>Cadastro</th>
-            <th aria-label="Ações" />
+            <th scope="col" className="col-id">ID</th>
+            <th scope="col">Produto</th>
+            <th scope="col" className="num">Preço</th>
+            <th scope="col">Status</th>
+            <th scope="col">Cadastrado em</th>
+            <th scope="col" className="col-actions">Ações</th>
           </tr>
         </thead>
         <tbody>
           {produtos.map((p) => (
             <tr key={p.id}>
-              <td data-label="ID">{p.id}</td>
-              <td data-label="Nome" className="strong">{p.nome}</td>
-              <td data-label="Preço" className="num">{formatarPreco(p.preco)}</td>
-              <td data-label="Status">
+              <td className="col-id" data-label="ID">#{p.id}</td>
+              <td className="col-name" data-label="Produto">{p.nome}</td>
+              <td className="num col-price" data-label="Preço">{formatarPreco(p.preco)}</td>
+              <td className="col-status" data-label="Status">
                 <span className={`badge ${p.ativo ? 'badge--on' : 'badge--off'}`}>
+                  <span className="badge__dot" aria-hidden="true" />
                   {p.ativo ? 'Ativo' : 'Inativo'}
                 </span>
               </td>
-              <td data-label="Cadastro">{formatarData(p.data_cadastro)}</td>
-              <td className="actions">
-                <button type="button" className="btn btn--ghost" onClick={() => onEditar(p)}>
+              <td className="col-date" data-label="Cadastrado em">{formatarData(p.data_cadastro)}</td>
+              <td className="col-actions">
+                <button
+                  type="button"
+                  className="btn btn--outline btn--sm"
+                  onClick={() => onEditar(p)}
+                  aria-label={`Editar ${p.nome}`}
+                >
+                  <IconeEditar tamanho={14} />
                   Editar
                 </button>
               </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Linhas de carregamento com o mesmo formato da tabela. */
+export function TabelaCarregando() {
+  return (
+    <div className="table-wrap" role="status" aria-label="Carregando produtos">
+      <table className="table table--loading" aria-hidden="true">
+        <tbody>
+          {Array.from({ length: 5 }, (_, i) => (
+            <tr key={i}>
+              <td className="col-id"><span className="skeleton" style={{ width: 28 }} /></td>
+              <td className="col-name"><span className="skeleton" style={{ width: `${55 - i * 6}%` }} /></td>
+              <td className="num col-price"><span className="skeleton" style={{ width: 72 }} /></td>
+              <td className="col-status"><span className="skeleton" style={{ width: 56 }} /></td>
+              <td className="col-date"><span className="skeleton" style={{ width: 110 }} /></td>
+              <td className="col-actions"><span className="skeleton" style={{ width: 64 }} /></td>
             </tr>
           ))}
         </tbody>

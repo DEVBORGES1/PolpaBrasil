@@ -1,15 +1,16 @@
 import type { Produto } from '../types'
 import { formatarData, formatarPreco } from '../utils/formatar'
 import { linkProduto } from '../utils/rotas'
-import { IconeEditar, IconeOlho } from './Icones'
+import { IconeEditar, IconeLixeira, IconeOlho } from './Icones'
 import { SituacaoEstoque } from './SituacaoEstoque'
 
 interface Props {
   produtos: Produto[]
   onEditar: (produto: Produto) => void
+  onExcluir: (produto: Produto) => void
 }
 
-export function ProdutoTabela({ produtos, onEditar }: Props) {
+export function ProdutoTabela({ produtos, onEditar, onExcluir }: Props) {
   return (
     <div className="table-wrap">
       <table className="table">
@@ -62,6 +63,15 @@ export function ProdutoTabela({ produtos, onEditar }: Props) {
                   >
                     <IconeEditar tamanho={14} />
                     Editar
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--outline btn--sm btn--perigo"
+                    onClick={() => onExcluir(p)}
+                    aria-label={`Excluir ${p.nome}`}
+                  >
+                    <IconeLixeira tamanho={14} />
+                    Excluir
                   </button>
                 </div>
               </td>

@@ -67,6 +67,13 @@ def atualizar(db: Session, produto_id: int, dados: ProdutoUpdate) -> Produto:
     return produto
 
 
+def excluir(db: Session, produto_id: int) -> None:
+    """Exclusão definitiva (hard delete): o registro some do banco e não há como desfazer."""
+    produto = obter(db, produto_id)
+    db.delete(produto)
+    db.commit()
+
+
 def ajustar_estoque(db: Session, produto_id: int, dados: EstoqueUpdate) -> Produto:
     produto = obter(db, produto_id)
     produto.quantidade = dados.quantidade

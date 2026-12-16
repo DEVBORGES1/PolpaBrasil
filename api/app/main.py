@@ -22,7 +22,7 @@ origens = [o.strip() for o in os.getenv(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origens,
-    allow_methods=["GET", "POST", "PUT", "PATCH"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Content-Type"],
 )
 

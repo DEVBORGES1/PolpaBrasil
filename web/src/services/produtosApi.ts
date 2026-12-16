@@ -30,6 +30,11 @@ export function criarProduto(dados: ProdutoEntrada): Promise<Produto> {
   })
 }
 
+/** Exclusão definitiva: não há como desfazer. */
+export function excluirProduto(id: number): Promise<void> {
+  return requisitar<void>(`/produtos/${id}`, { method: 'DELETE' })
+}
+
 /** Ajuste direto de quantidade e estoque mínimo (não registra movimentações). */
 export function ajustarEstoque(id: number, quantidade: number, estoqueMinimo: number): Promise<Produto> {
   return requisitar<Produto>(`/produtos/${id}/estoque`, {

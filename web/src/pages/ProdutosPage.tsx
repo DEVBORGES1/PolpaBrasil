@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { IconeAlerta, IconeBusca, IconeCaixa, IconeFechar, IconeMais, IconeRecarregar } from '../components/Icones'
+import { ConfirmarExclusao } from '../components/ConfirmarExclusao'
 import { Indicadores } from '../components/Indicadores'
 import { ProdutoForm } from '../components/ProdutoForm'
 import { ProdutoTabela, TabelaCarregando } from '../components/ProdutoTabela'
 import { Toast } from '../components/Toast'
 import { useCategorias } from '../hooks/useCategorias'
-import { ApiError, atualizarProduto, criarProduto, listarProdutos } from '../services/produtosApi'
+import { ApiError, atualizarProduto, criarProduto, excluirProduto, listarProdutos } from '../services/produtosApi'
 import type { Produto, ProdutoEntrada } from '../types'
 
 // undefined = formulário fechado; null = novo produto; Produto = edição
@@ -28,6 +29,7 @@ export function ProdutosPage({ onAlterado, categoriaInicial = null }: Props) {
   const [sucesso, setSucesso] = useState('')
   const [formulario, setFormulario] = useState<Formulario>(undefined)
   const [recarregar, setRecarregar] = useState(0)
+  const [excluindo, setExcluindo] = useState<Produto | undefined>(undefined)
   // Todos os produtos (sem filtro), base dos indicadores; null enquanto carrega.
   const [todos, setTodos] = useState<Produto[] | null>(null)
   const [erroIndicadores, setErroIndicadores] = useState(false)
@@ -101,6 +103,15 @@ export function ProdutosPage({ onAlterado, categoriaInicial = null }: Props) {
       formulario ? `“${dados.nome}” foi atualizado com sucesso.` : `“${dados.nome}” foi cadastrado com sucesso.`,
     )
     setFormulario(undefined)
+    setRecarregar((n) => n + 1)
+    onAlterado()
+  }
+
+  async function excluir() {
+    if (!excluindo) return
+    await excluirProduto(excluindo.id)
+    setSucesso(`“${excluindo.nome}” foi excluído.`)
+    setExcluindo(undefined)
     setRecarregar((n) => n + 1)
     onAlterado()
   }
@@ -213,7 +224,7 @@ export function ProdutosPage({ onAlterado, categoriaInicial = null }: Props) {
               </div>
             )
           ) : (
-            <ProdutoTabela produtos={produtos} onEditar={setFormulario} />
+            <ProdutoTabela produtos={produtos} onEditar={setFormulario} onExcluir={setExcluindo} />
           )}
         </div>
       </section>
@@ -225,6 +236,10 @@ export function ProdutosPage({ onAlterado, categoriaInicial = null }: Props) {
           onSalvar={salvar}
           onCancelar={fecharFormulario}
         />
+      )}
+
+      {excluindo && (
+        <ConfirmarExclusao produto={excluindo} onConfirmar={excluir} onCancelar={() => setExcluindo(undefined)} />
       )}
 
       <Toast mensagem={sucesso} onFechar={() => setSucesso('')} />

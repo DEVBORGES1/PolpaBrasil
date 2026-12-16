@@ -36,6 +36,12 @@ def atualizar_produto(produto_id: int, dados: ProdutoUpdate, db: Session = Depen
     return produto_service.atualizar(db, produto_id, dados)
 
 
+@router.delete("/{produto_id}", status_code=status.HTTP_204_NO_CONTENT)
+def excluir_produto(produto_id: int, db: Session = Depends(get_db)):
+    """Exclui o produto definitivamente (não há como desfazer)."""
+    produto_service.excluir(db, produto_id)
+
+
 @router.patch("/{produto_id}/estoque", response_model=ProdutoOut)
 def ajustar_estoque(produto_id: int, dados: EstoqueUpdate, db: Session = Depends(get_db)):
     """Ajuste direto de quantidade e estoque mínimo (não registra movimentações)."""
